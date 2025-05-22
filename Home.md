@@ -49,5 +49,47 @@ os.makedirs(ANC_PATH)
 
 ## 2. Collect Positives and Anchors / _Prikupljanje pozitivnih uzoraka i sidara_
 
-### 2.1 Untar Labelled Faces in the Wild Dataset
+### 2.1 Unzip Labelled Faces in the Wild Dataset
+Unzip the file that is downloaded from this [Link](https://archive.org/details/lfw-dataset)
+```python
+# Move LFW images to the following repository data/negative / Premjesti LFW slike u direktorij data/negative
+for directory in os.listdir('archive/lfw-deepfunneled/lfw-deepfunneled'):
+    for file in os.listdir(os.path.join('archive/lfw-deepfunneled/lfw-deepfunneled', directory)):
+       EX_PATH = os.path.join('archive/lfw-deepfunneled/lfw-deepfunneled', directory, file)
+       NEW_PATH = os.path.join(NEG_PATH, file)
+       os.replace(EX_PATH, NEW_PATH)
+```
+### 2.2 Collect Positive and Anchor classes / _Prikupljanje pozitivnih i sidrenih klasa_
+```python
+# Establish the connection to the camera / Uspostavi vezu s kamerom 
+cap = cv2.VideoCapture(0)
+while cap.isOpened():
+    ret, frame = cap.read()
 
+    # Crop the frame to 250x250px / Isijeci sliku 
+    frame = frame[120:120+250, 200:200+250]  
+
+    # Collect anchors images / Prikupi uzorke sidra
+    if cv2.waitKey(1) & 0xFF == ord('a'):
+        imgname = os.path.join(ANC_PATH, '{}.jpg'.format(uuid.uuid1()))
+        cv2.imwrite(imgname, frame)
+
+    # Collect positives images / Prikupi pozitivne uzorke 
+    if cv2.waitKey(1) & 0xFF == ord('p'):
+        imgname = os.path.join(POS_PATH, '{}.jpg'.format(uuid.uuid1()))
+        cv2.imwrite(imgname, frame)
+
+    # Show image back to the screen / Prikaži sliku na ekranu   
+    cv2.imshow('Face recognition app', frame)   
+
+    # Exit the loop if 'q' is pressed / Izađi iz petlje ako je pritisnuta tipka 'q'
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+    # Exit the loop if the window is closed / Izađi iz petlje ako je prozor zatvoren    
+    if cv2.getWindowProperty('Face recognition app', cv2.WND_PROP_VISIBLE) < 1:
+        break
+# Relase the camera and destroy all windows / Otpusti kameru i uništi sve prozore   
+cap.release()
+cv2.destroyAllWindows()
+```
