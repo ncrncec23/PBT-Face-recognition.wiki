@@ -93,3 +93,35 @@ while cap.isOpened():
 cap.release()
 cv2.destroyAllWindows()
 ```
+
+## 3. Load and Preprocess Images / _Učitaj i predobradi slike_
+
+### 3.1 Get Image Directories / _Dohvati mape sa slikama_
+```python
+anchor = tf.data.Dataset.list_files(ANC_PATH +'\*.jpg').take(300)
+positive = tf.data.Dataset.list_files(POS_PATH +'\*.jpg').take(300)
+negative = tf.data.Dataset.list_files(NEG_PATH +'\*.jpg').take(300)
+
+dir_test = anchor.as_numpy_iterator() 
+
+print(dir_test.next())
+```
+
+### 3.2 Preprocessing - Scale and Resize / _Predobrada - Skaliraj i promijeni_
+```python
+def Preprocess(file_path):
+    
+    # Read in the image / Pročitaj sliku
+    byte_img = tf.io.read_file(file_path)
+    # Load in the image / Učitaj sliku  
+    img = tf.io.decode_jpeg(byte_img)
+    
+    # Preprocessing steps / Koraci obrade
+    img = tf.image.resize(img, (100, 100))
+    # Scale the image to [0,1] / Promijeni veličinu slike na [0,1]
+    img = img / 255.0
+
+    # Return image
+    return img
+```
+
