@@ -129,6 +129,10 @@ data = positives.concatenate(negatives)
 
 ### 3.4 Build Train and Test Partition / _Kreiranje particije za treniranje i testiranje_
 ```python
+# Preprocess the images in the Dataset / Obradi slike u skupu podataka  
+def Preprocess_Twin(input_img, validation_img, label):
+    return(Preprocess(input_img), Preprocess(validation_img), label)
+
 # Bulid dataloader pipeline / Izgradi pipeline za učitavanje podataka   
 data = data.map(Preprocess_Twin)
 data = data.cache() 
