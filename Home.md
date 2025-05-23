@@ -30,9 +30,12 @@ import tensorflow as tf
 ```python
 # Avoid OOM (Out of memory) errors by setting GPU Memory Consumption Growth
 # Sprječavanje OOM grešaka postavljanjem ograničenja za korištenje GPU memorije.
-gpus = tf.config.experimental.list_physical_devices('GPU')
-for gpu in gpus:
-    tf.config.experimental.set_memory_growth(gpu, True)
+def GpuGrowth():
+    gpus = tf.config.experimental.list_physical_devices('GPU')
+    for gpu in gpus:
+        tf.config.experimental.set_memory_growth(gpu, True)
+
+GpuGrowth()
 ```
 ### 1.4 Create Folder Structures / _Kreiranje strukture mapa_
 ```python
@@ -148,3 +151,69 @@ test_data = data.skip(round(len(data)*.7))
 test_data = test_data.take(round(len(data)*.3))
 test_data = test_data.batch(16) 
 test_data = test_data.prefetch(8)    
+```
+## 4. Model Engineering / _Inžinjerstvo modela_
+
+### 4.1 Build Embedding Layer / _Izrada embeding sloja_
+```python
+def make_embedding():
+    inp = Input(shape=(100, 100, 3), name='input_image')
+
+    # First block of convolutional layers / Prva blok konvolucijskih slojeva
+    c1 = Conv2D(64, (10, 10), activation='relu')(inp)
+    m1 = MaxPooling2D(64, (2, 2), padding='same')(c1)   
+
+    # Second block of convolutional layers / Druga blok konvolucijskih slojeva  
+    c2 = Conv2D(128, (7, 7), activation='relu')(m1)
+    m2 = MaxPooling2D(64, (2, 2), padding='same')(c2)
+
+    # Third block of convolutional layers / Treća blok konvolucijskih slojeva
+    c3 = Conv2D(128, (4, 4), activation='relu')(m2)
+    m3 = MaxPooling2D(64, (2, 2), padding='same')(c3)
+
+    # Final embedding block / Završni blok  
+    c4 = Conv2D(256, (4, 4), activation='relu')(m3)
+    f1 = Flatten()(c4)
+    d1 = Dense(4096, activation='sigmoid')(f1)
+
+    return Model(inputs=inp ,outputs=d1, name='Embedding')
+```
+
+### 4.2 Build Distance Layer / _Izrada sloja za izračun vrijednosti_
+```python
+# Siamise L1 distance Class / Siamise L1 udaljenost klasa
+class L1Dist(Layer):
+
+    # Init method / Inicijalizacija 
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+    # Similarity method / Metoda sličnosti  
+    def call(self, inputs):
+        input_embedding, validation_embedding = inputs
+        return tf.math.abs(input_embedding - validation_embedding)
+```
+
+### 4.3 Make Siamese Model / Izradi Siamese Model
+```python
+def make_siamese_model():
+
+    # Anchor input image in the network / Sidrova ulazna slika u mreži
+    input_image = Input(name='input_image', shape=(100, 100, 3))
+
+    # Validation input image in the network / Ulazna slika za validaciju u mreži
+    validation_image = Input(name='validation_image', shape=(100, 100, 3))
+
+    # Combine siamese distance components / Kombiniraj komponente siamiskih udaljenosti
+    siamese_layer = L1Dist(name='distance')
+    distances = siamese_layer([embedding(input_image), embedding(validation_image)])
+
+    # Classification layer / Klasa klasifikacije    
+    classifier = Dense(1, name='dense', activation='sigmoid')(distances)  
+
+    return Model(inputs=[input_image, validation_image], outputs=classifier, name='SiameseNetwork')
+
+embedding = make_embedding()
+siamese_model = make_siamese_model()
+siamese_model.summary()
+```
