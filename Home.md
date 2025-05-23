@@ -218,6 +218,136 @@ siamese_model = make_siamese_model()
 siamese_model.summary()
 ```
 
-## 5. Training / Trening
+## 5. Training / _Trening_
 
-### 5.1 Set Up a Loss Function / Postavi funkciju gubitka
+### 5.1 Set Up a Loss and Optimizer / _Postavi funkciju gubitka_
+```python
+binary_cross_entropy = tf.keras.losses.BinaryCrossentropy()
+opt = tf.keras.optimizers.Adam(1e-4)
+```
+
+### 5.2 Establish Checkpoints / _Ostvari checkpoint_
+```python
+# Establish the checkpoint directory / Uspostavi direktorij za checkpoint
+checkpoint_dir = './training_checkpoints'
+checkpoint_prefix = os.path.join(checkpoint_dir, 'ckpt')
+checkpoint = tf.train.Checkpoint(opt=opt, siamese_model=siamese_model)
+```
+
+### 5.3 Build Train Step Function / _Izrada funkcije koraka treniranja_
+```python
+@tf.function
+def train_step(batch):
+    
+    with tf.GradientTape() as tape:
+        
+        # Get anchor and positive/negative images / Uzimanje sidrenih i pozitivnih/negativnih slika
+        X = batch[:2]
+        # Get the labels / Uzimanje oznaka
+        Y = batch[2]
+
+        # Foward pass / Prolaz unaprijed
+        yhat = siamese_model(X, training=True)
+        # Calculate the loss / Izračunaj gubitak
+        loss = binary_cross_entropy(Y, yhat)
+
+    # Calculate gradients / Izračunaj gradijente
+    grad = tape.gradient(loss, siamese_model.trainable_variables)
+    
+    # Calculate updated weights and apply to siamese model / Izračunaj ažurirane težine i primijeni na siamiskom modelu
+    opt.apply_gradients(zip(grad, siamese_model.trainable_variables))
+    
+    # Return loss / Vratiti gubitak
+    return loss
+```
+
+### 5.4 Build Training Loop /  _Izrada petlje treniranja_
+```python
+# Training loop / Petlja treniranja
+def train(data, EPOCHS):
+    # Loop through epochs / Petlja kroz epohe
+    for epoch in range(1, EPOCHS+1):
+        print('\n Epoch {}/{}'.format(epoch, EPOCHS))
+        progbar = tf.keras.utils.Progbar(len(data))
+        
+        # Loop through each batch / Petlja kroz svaki batch
+        for idx, batch in enumerate(data):
+            # Run train step here
+            train_step(batch)
+            progbar.update(idx+1)
+        
+        # Save checkpoints / Spremi checkpoint
+        if epoch % 10 == 0: 
+            checkpoint.save(file_prefix=checkpoint_prefix)
+```
+
+### 5.5 Train the model / _Treniraj model_
+```python
+# Train the model / Treniraj model
+EPOCHS = 50 
+train(train_data, EPOCHS)
+```
+
+## 6. Evaluate Model / _Evauliraj Model_
+
+### 6.1 Import Metrics / _Uvezi metrike_
+```python
+# Import metric calcuations / Uvoz metrika
+from tf.keras.metrics import Precision, Recall
+```
+### 6.2 Make predictions / _Napravi predikcije_
+```python 
+# Get a batch of test data / Uzimanje testnog skupa podataka    
+test_input, test_val, y_true = test_data.as_numpy_iterator().next()
+
+# Make predictions / Predikcija 
+y_hat = siamese_model.predict([test_input, test_val]) 
+
+# Post processing the results / Postprocesiranje rezultata
+[1 if prediction > 0.5 else 0 for prediction in y_hat ]
+```
+
+### 6.3 Calculate Metrics / _Izračunaj metrike_
+```python
+# Calculate precision and recall / Izračunaj preciznost i odziv
+m = Recall()
+
+# Calculate the recall / Izračunaj odziv    
+m.update_state(y_true, y_hat)
+
+# Return recall result / Vratiti rezultat odziva
+m.result().numpy()  
+
+# Creating a metric object 
+m = Precision()
+
+# Calculating the recall value 
+m.update_state(y_true, y_hat)
+
+# Return Recall Result
+m.result().numpy()
+```
+Calculating the FAR and FRR / _Izračunavanje FAR-a i FRR-a_
+```python
+# Calculate the FAR and FRR / Izračunaj FAR i FRR  
+false_accepts = np.logical_and(y_pred == 1, y_true == 0)
+false_rejects = np.logical_and(y_pred == 0, y_true == 1)
+FAR = np.sum(false_accepts) / np.sum(y_true == 0)
+FRR = np.sum(false_rejects) / np.sum(y_true == 1)
+
+# Print the results / Ispis rezultata
+print(f"FAR: {FAR * 100:.2f}%")
+print(f"FRR: {FRR * 100:.2f}%")
+```
+## 7. Save Model / _Spremi model_
+Saving and reloading the siamese model
+```python
+# Save the model / Spremi model
+siamese_model.save('siamese_model.h5')
+
+# Reload model 
+model = tf.keras.models.load_model('siamesemodel.h5', 
+                                   custom_objects={'L1Dist':L1Dist, 'BinaryCrossentropy':tf.losses.BinaryCrossentropy})
+```
+
+## 8. Real Time Test / _Test u realnom vremenu_
