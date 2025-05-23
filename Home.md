@@ -101,10 +101,6 @@ cv2.destroyAllWindows()
 anchor = tf.data.Dataset.list_files(ANC_PATH +'\*.jpg').take(300)
 positive = tf.data.Dataset.list_files(POS_PATH +'\*.jpg').take(300)
 negative = tf.data.Dataset.list_files(NEG_PATH +'\*.jpg').take(300)
-
-dir_test = anchor.as_numpy_iterator() 
-
-print(dir_test.next())
 ```
 
 ### 3.2 Preprocessing - Scale and Resize / _Predobrada - Skaliraj i promijeni_
@@ -124,4 +120,27 @@ def Preprocess(file_path):
     # Return image
     return img
 ```
+### 3.3 Create Labelled Dataset / _Kreiranje označenog skupa podataka_
+```python
+positives = tf.data.Dataset.zip((anchor, positive, tf.data.Dataset.from_tensor_slices(tf.ones(len(anchor)))))
+negatives = tf.data.Dataset.zip((anchor, negative, tf.data.Dataset.from_tensor_slices(tf.zeros(len(anchor)))))
+data = positives.concatenate(negatives)  
+```
 
+### 3.4 Build Train and Test Partition / _Kreiranje particije za treniranje i testiranje_
+```python
+# Bulid dataloader pipeline / Izgradi pipeline za učitavanje podataka   
+data = data.map(Preprocess_Twin)
+data = data.cache() 
+data = data.shuffle(buffer_size=1024)
+
+# Training partition / Particija za treniranje
+train_data = data.take(round(len(data)*.7)) 
+train_data = train_data.batch(16)
+train_data = train_data.prefetch(8)    
+
+# Testing partition / Particija za testiranje   
+test_data = data.skip(round(len(data)*.7))
+test_data = test_data.take(round(len(data)*.3))
+test_data = test_data.batch(16) 
+test_data = test_data.prefetch(8)    
