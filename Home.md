@@ -343,10 +343,10 @@ print(f"FRR: {FRR * 100:.2f}%")
 Saving and reloading the siamese model
 ```python
 # Save the model / Spremi model
-siamese_model.save('siamese_model.h5')
+siamese_model.save('siamesemodel.h5')
 
 # Reload model 
-model = tf.keras.models.load_model('siamese_model.h5', 
+model = tf.keras.models.load_model('siamesemodel.h5', 
                                    custom_objects={'L1Dist':L1Dist, 'BinaryCrossentropy':tf.losses.BinaryCrossentropy})
 ```
 
