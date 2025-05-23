@@ -293,7 +293,7 @@ train(train_data, EPOCHS)
 ### 6.1 Import Metrics / _Uvezi metrike_
 ```python
 # Import metric calcuations / Uvoz metrika
-from tf.keras.metrics import Precision, Recall
+from tensorflow.keras.metrics import Precision, Recall
 ```
 ### 6.2 Make predictions / _Napravi predikcije_
 ```python 
