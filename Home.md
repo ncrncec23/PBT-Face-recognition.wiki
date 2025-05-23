@@ -194,7 +194,7 @@ class L1Dist(Layer):
         return tf.math.abs(input_embedding - validation_embedding)
 ```
 
-### 4.3 Make Siamese Model / Izradi Siamese Model
+### 4.3 Make Siamese Model / _Izradi Siamese Model_
 ```python
 def make_siamese_model():
 
@@ -217,3 +217,7 @@ embedding = make_embedding()
 siamese_model = make_siamese_model()
 siamese_model.summary()
 ```
+
+## 5. Training / Trening
+
+### 5.1 Set Up a Loss Function / Postavi funkciju gubitka
