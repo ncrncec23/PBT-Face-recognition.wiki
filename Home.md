@@ -351,3 +351,53 @@ model = tf.keras.models.load_model('siamesemodel.h5',
 ```
 
 ## 8. Real Time Test / _Test u realnom vremenu_
+
+### 8.1 Verification Function / _Funkcija za verifikaciju_
+```python
+def verify(model, detection_threshold, verification_threshold):
+    results = []    
+    for image in os.listdir(os.path.join('application_data', 'verification_images')):
+        input_img = Preprocess(os.path.join('application_data', 'input_image', 'input_image.jpg'))
+        validation_img = Preprocess(os.path.join('application_data', 'verification_images', image))
+
+        # Make Predictions 
+        result = model.predict(list(np.expand_dims([input_img, validation_img], axis=1)))
+        # result = model.predict([np.expand_dims(input_img, axis=0), np.expand_dims(validation_img, axis=0)])
+        results.append(result)
+
+    # Detection Threshold: Metric above which a prediciton is considered positive 
+    detection = np.sum(np.array(results) > detection_threshold)
+    print(detection)
+    verification = detection / len(os.listdir(os.path.join('application_data', 'verification_images'))) 
+    print(verification)
+    
+    # Verification Threshold: Proportion of positive predictions / total positive samples     
+    verified = verification > verification_threshold
+
+    return results, verified
+```
+### 8.2 OpenCV Real Time Verification / _OpenCV verifikacija u realnom vremenu_
+```python
+cap = cv2.VideoCapture(0)
+while cap.isOpened():
+    ret, frame = cap.read()
+
+    frame = frame[120:120+250, 200:200+250] 
+
+    cv2.imshow("Verification", frame)
+
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord('v'):
+        # snimanje slike i verifikacija
+        cv2.imwrite(os.path.join('application_data', 'input_image', 'input_image.jpg'), frame)
+        results, verified = verify(model, 0.9, 0.7)
+        print(verified)
+    elif key == ord('q'):
+        break
+
+    if cv2.getWindowProperty('Verification', cv2.WND_PROP_VISIBLE) < 1:
+        break
+
+cap.release()
+cv2.destroyAllWindows()
+```
