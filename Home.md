@@ -152,7 +152,7 @@ test_data = test_data.take(round(len(data)*.3))
 test_data = test_data.batch(16) 
 test_data = test_data.prefetch(8)    
 ```
-## 4. Model Engineering / _Inžinjerstvo modela_
+## 4. Model Engineering / _Inženjerstvo modela_
 
 ### 4.1 Build Embedding Layer / _Izrada embeding sloja_
 ```python
