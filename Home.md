@@ -97,7 +97,7 @@ cap.release()
 cv2.destroyAllWindows()
 ```
 
-## 3. Load and Preprocess Images / _Učitaj i predobradi slike_
+## 3. Load and Preprocess Images / _Učitaj i preprocesiraj slike_
 
 ### 3.1 Get Image Directories / _Dohvati mape sa slikama_
 ```python
