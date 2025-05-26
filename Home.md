@@ -97,7 +97,7 @@ cap.release()
 cv2.destroyAllWindows()
 ```
 
-## 3. Load and Preprocess Images / _Učitaj i preprocesiraj slike_
+## 3. Load and Preprocess Images / _Učitaj i predprocesiraj slike_
 
 ### 3.1 Get Image Directories / _Dohvati mape sa slikama_
 ```python
@@ -106,7 +106,7 @@ positive = tf.data.Dataset.list_files(POS_PATH +'\*.jpg').take(300)
 negative = tf.data.Dataset.list_files(NEG_PATH +'\*.jpg').take(300)
 ```
 
-### 3.2 Preprocessing - Scale and Resize / _Predobrada - Skaliraj i promijeni_
+### 3.2 Preprocessing - Scale and Resize / _Predprocesiranje - Skaliraj i promijeni_
 ```python
 def Preprocess(file_path):
     
